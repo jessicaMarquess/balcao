@@ -2,6 +2,17 @@
 
 PDV desktop offline para loja de eletrônicos. Substitui o controle por planilha manual.
 
+## Download do Ponto da Chave J&C
+
+**[Baixar instalador para Mac Intel com macOS 11 Big Sur (ZIP)](https://github.com/jessicaMarquess/balcao/actions/runs/51131942962/artifacts/17576364514)**
+
+Entre no GitHub com uma conta que tenha acesso ao repositório. O link do GitHub Actions expira em **22 de março de 2027**.
+
+1. Descompacte o ZIP e abra o arquivo `.dmg`.
+2. Arraste o **Ponto da Chave JC** para a pasta **Aplicativos**.
+
+Esta edição usa o Electron 37, que já saiu de suporte. O aplicativo não foi notarizado pela Apple.
+
 ## Funcionalidades
 
 - **PDV** — busca de produto com autocomplete (fuzzy search), carrinho, desconto, formas de pagamento (dinheiro, pix, cartão), registro rápido de produto na hora da venda
