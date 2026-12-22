@@ -38,20 +38,19 @@ function interpretar(texto: string): number | null {
 }
 
 const InputMoeda = React.forwardRef<HTMLInputElement, InputMoedaProps>(
-  ({ className, value, onChange, onFocus, onBlur, ...props }, ref) => {
+  ({ className, value, onChange, onFocus, onBlur, onKeyDown, onPaste, ...props }, ref) => {
     const [editando, setEditando] = React.useState(false)
-    const [texto, setTexto] = React.useState(() => formatar(value, false))
     const [erro, setErro] = React.useState('')
-    const emitido = React.useRef(value)
     const erroId = React.useId()
 
-    React.useEffect(() => {
-      if (value !== emitido.current) {
-        emitido.current = value
-        setTexto(formatar(value, false))
-        setErro('')
+    function atualizar(valor: number | null): void {
+      if (valor === null || valor > 99_999.99) {
+        setErro('Use um valor de 0 a 99.999,99, com até duas casas decimais.')
+        return
       }
-    }, [value])
+      setErro('')
+      onChange(valor)
+    }
 
     return (
       <>
@@ -59,35 +58,59 @@ const InputMoeda = React.forwardRef<HTMLInputElement, InputMoedaProps>(
           {...props}
           ref={ref}
           type="text"
-          inputMode="decimal"
-          value={editando ? texto : formatar(value, true)}
+          inputMode="numeric"
+          value={formatar(value, !editando)}
           onFocus={(event) => {
-            setTexto(formatar(value, false))
             setEditando(true)
             onFocus?.(event)
           }}
           onBlur={(event) => {
+            setErro('')
             setEditando(false)
             onBlur?.(event)
           }}
-          onChange={(event) => {
-            const novo = event.target.value
-            const valor = interpretar(novo)
-            if (valor === null) {
-              setErro('Use um valor de 0 a 99.999,99, com até duas casas decimais.')
+          onKeyDown={(event) => {
+            onKeyDown?.(event)
+            if (
+              event.defaultPrevented ||
+              props.readOnly ||
+              event.ctrlKey ||
+              event.metaKey ||
+              event.altKey
+            )
               return
+
+            const { key, currentTarget: campo } = event
+            const apagar = key === 'Backspace' || key === 'Delete'
+            if (!apagar && !/^\d$/.test(key)) return
+
+            event.preventDefault()
+            const selecionado =
+              campo.selectionStart === 0 && campo.selectionEnd === campo.value.length
+            const centavos = selecionado ? 0 : Math.round(valorSeguro(value) * 100)
+            const novo = apagar ? Math.floor(centavos / 10) : centavos * 10 + Number(key)
+            campo.setSelectionRange(campo.value.length, campo.value.length)
+            atualizar(novo / 100)
+          }}
+          onPaste={(event) => {
+            onPaste?.(event)
+            if (event.defaultPrevented || props.readOnly) return
+            event.preventDefault()
+            atualizar(interpretar(event.clipboardData.getData('text')))
+          }}
+          onChange={(event) => {
+            // Teclados virtuais podem editar o texto sem disparar keydown.
+            const texto = event.currentTarget.value
+            if (/^[\d.,]*$/.test(texto)) {
+              atualizar(Number(texto.replace(/\D/g, '')) / 100)
             }
-            setTexto(novo)
-            setErro('')
-            emitido.current = valor
-            onChange(valor)
           }}
           aria-invalid={erro ? true : props['aria-invalid']}
           aria-describedby={
             [props['aria-describedby'], erro ? erroId : ''].filter(Boolean).join(' ') || undefined
           }
           className={cn(
-            'flex h-10 w-full cursor-text select-text caret-current rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:border-violet-400 disabled:cursor-not-allowed disabled:opacity-50 transition-colors',
+            'flex h-10 w-full cursor-text select-text caret-current rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm text-right tabular-nums focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:border-violet-400 disabled:cursor-not-allowed disabled:opacity-50 transition-colors',
             className
           )}
         />

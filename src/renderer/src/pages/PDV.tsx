@@ -3,6 +3,7 @@ import { Plus, Pencil } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Badge } from '@renderer/components/ui/badge'
 import { formatCurrency, hojeISO } from '@renderer/lib/utils'
+import { SaldoInicial } from '@renderer/components/SaldoInicial'
 import VendaModal from '@renderer/components/VendaModal'
 import EditarVendaModal from '@renderer/components/EditarVendaModal'
 import type { Venda } from '@renderer/types'
@@ -45,7 +46,7 @@ function formatarDataPT(iso: string): string {
 export default function PDV(): React.JSX.Element {
   const hoje = hojeISO()
   const [vendas, setVendas] = useState<Venda[]>([])
-  const [saldoInicial, setSaldoInicial] = useState(0)
+  const [saldoInicial, setSaldoInicial] = useState<number | null>(null)
   const [totalPix, setTotalPix] = useState(0)
   const [totalCartao, setTotalCartao] = useState(0)
   const [totalDinheiro, setTotalDinheiro] = useState(0)
@@ -213,12 +214,7 @@ export default function PDV(): React.JSX.Element {
             </button>
           )
         })}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center shrink-0 w-40">
-          <p className="text-xs font-semibold mb-1 uppercase tracking-wide text-slate-400">
-            Saldo inicial
-          </p>
-          <p className="text-xl font-bold text-slate-700">{formatCurrency(saldoInicial)}</p>
-        </div>
+        <SaldoInicial key={hoje} data={hoje} valor={saldoInicial} onSalvar={setSaldoInicial} />
       </div>
 
       {/* Lista */}

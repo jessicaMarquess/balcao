@@ -12,6 +12,9 @@
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "start": "electron-vite preview",
+    "dev:ponto": "electron-vite dev --mode ponto",
+    "build:ponto": "npm run typecheck && electron-vite build --mode ponto",
+    "build:win:ponto": "npm run build:ponto && electron-builder --win -c.appId=br.com.balcao.pontodachave -c.productName=Ponto-da-Chave-JC -c.win.executableName=ponto-da-chave-jc -c.extraMetadata.name=ponto-da-chave-jc -c.nsis.artifactName=ponto-da-chave-jc-setup.exe",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
     "postinstall": "electron-builder install-app-deps",
@@ -20,7 +23,8 @@
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux",
     "doctor": "npx react-doctor@latest",
-    "test:importacao": "node tests/importacao.cjs"
+    "test:importacao": "node tests/importacao.cjs",
+    "build:mac:ponto": "npm run build:ponto && electron-rebuild -f -w better-sqlite3 && electron-builder --mac dmg --publish never -c.appId=br.com.balcao.pontodachave \"-c.productName=Ponto da Chave JC\" -c.extraMetadata.name=ponto-da-chave-jc"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",

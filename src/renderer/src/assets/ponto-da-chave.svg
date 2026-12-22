@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 243">
+  <rect width="332" height="243" rx="14" fill="#1b51a5"/>
+  <g fill="white" font-family="Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle">
+    <text x="166" y="46" textLength="251" lengthAdjust="spacingAndGlyphs">PONTO DA CHAVE</text>
+    <text x="166" y="231" textLength="265" lengthAdjust="spacing">VARIEDADES</text>
+  </g>
+  <path fill="#f99040" d="M169 54H230Q266 54 289 81L262 104A40 40 0 1 0 262 155L287 178Q261 207 225 202L159 130Z"/>
+  <path fill="white" d="M57 54H143V157Q143 203 88 203Q36 203 33 158H70Q73 172 87 172Q102 172 102 155V86H57Z"/>
+  <text x="101" y="202" fill="white" stroke="#1b51a5" stroke-width="16" paint-order="stroke" font-family="Arial,sans-serif" font-size="196" font-weight="bold">&amp;</text>
+</svg>

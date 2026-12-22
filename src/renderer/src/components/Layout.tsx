@@ -81,7 +81,7 @@ export default function Layout(): React.JSX.Element {
 
   return (
     <div className="flex h-screen bg-violet-50/60">
-      <aside className="flex w-52 flex-col bg-[#120d24] text-white shrink-0">
+      <aside className="flex w-52 flex-col bg-(--fundo-menu) text-white shrink-0">
         {/* Brand */}
         <div className="flex h-16 items-center px-4 border-b border-white/10">
           <Logo />

@@ -1,10 +1,15 @@
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { app, BrowserWindow, shell } from 'electron'
-import { join } from 'path'
+import { join } from 'node:path'
 import icon from '../../resources/icon.png?asset'
 import { getDb } from './db'
 import { rodarSeedDesenvolvimento } from './db/seed'
 import { registrarHandlers } from './ipc'
+
+const pontoDaChave = import.meta.env.MODE === 'ponto'
+if (pontoDaChave) {
+  app.setPath('userData', join(app.getPath('appData'), 'ponto-da-chave-jc'))
+}
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -44,7 +49,7 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
-  electronApp.setAppUserModelId('com.balcao')
+  electronApp.setAppUserModelId(pontoDaChave ? 'br.com.balcao.pontodachave' : 'com.balcao')
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)

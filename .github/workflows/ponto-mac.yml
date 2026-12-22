@@ -1,0 +1,51 @@
+name: Ponto da Chave para Mac
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac-ponto]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:mac:ponto
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Conferir arquitetura, SQLite e imagem de disco
+        run: |
+          ELECTRON_RUN_AS_NODE=1 node_modules/.bin/electron -e "
+            const assert = require('node:assert/strict')
+            assert.equal(process.arch, '${{ matrix.arch }}')
+            const db = require('better-sqlite3')(':memory:')
+            assert.equal(db.prepare('SELECT 1').pluck().get(), 1)
+            db.close()
+          "
+          hdiutil verify dist/*.dmg
+          mv dist/*.dmg dist/Ponto-da-Chave-JC-${{ matrix.arch }}.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ponto-da-Chave-JC-${{ matrix.arch }}
+          path: dist/*.dmg
+          if-no-files-found: error
+          compression-level: 0

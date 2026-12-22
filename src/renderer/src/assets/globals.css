@@ -2,6 +2,14 @@
 @import 'react-day-picker/style.css';
 
 :root {
+  --fundo-inicio: #0a0614;
+  --fundo-menu: #120d24;
+  --fundo: #f7f5ff;
+  --texto: #0e0920;
+  --rolagem: #c4b5fd;
+  --calendario: #6d28d9;
+  --dia-hover: #ede9fe;
+  --dia-texto: #4c1d95;
   --background: 0 0% 100%;
   --foreground: 263 50% 6%;
   --card: 0 0% 100%;
@@ -24,6 +32,56 @@
   --radius: 0.625rem;
 }
 
+[data-tema='ponto'] {
+  --fundo-inicio: #061d40;
+  --fundo-menu: #092952;
+  --fundo: #f4f9ff;
+  --texto: #081f40;
+  --rolagem: #8dc6ff;
+  --calendario: #174993;
+  --dia-hover: #dfedff;
+  --dia-texto: #102f58;
+  --primary: 215 74% 40%;
+  --ring: 215 74% 40%;
+  --accent: 211 100% 94%;
+  --secondary: 211 100% 96%;
+  --muted: 211 60% 96%;
+  --border: 211 45% 88%;
+  --input: 211 45% 88%;
+  --color-violet-50: #f0f7ff;
+  --color-violet-100: #dfedff;
+  --color-violet-200: #bddcff;
+  --color-violet-300: #8dc6ff;
+  --color-violet-400: #50a9f4;
+  --color-violet-500: #2275c6;
+  --color-violet-600: #1b59b0;
+  --color-violet-700: #174993;
+  --color-violet-800: #123970;
+  --color-violet-900: #102f58;
+  --color-violet-950: #081f40;
+  --color-purple-50: #f0f7ff;
+  --color-purple-100: #dfedff;
+  --color-purple-200: #bddcff;
+  --color-purple-300: #8dc6ff;
+  --color-purple-400: #50a9f4;
+  --color-purple-500: #2275c6;
+  --color-purple-600: #1b59b0;
+  --color-purple-700: #174993;
+  --color-purple-800: #123970;
+  --color-purple-900: #102f58;
+  --color-purple-950: #081f40;
+}
+
+[data-tema='ponto'] aside nav a[aria-current='page'] {
+  background: white;
+  color: #174993;
+  box-shadow: inset 4px 0 #f99040;
+}
+
+[data-tema='ponto'] aside nav a:not([aria-current]) {
+  color: #dcecff;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -34,8 +92,8 @@ body {
     system-ui,
     -apple-system,
     sans-serif;
-  background-color: #f7f5ff;
-  color: #0e0920;
+  background-color: var(--fundo);
+  color: var(--texto);
 }
 
 ::-webkit-scrollbar {
@@ -45,7 +103,7 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c4b5fd;
+  background: var(--rolagem);
   border-radius: 99px;
 }
 
@@ -67,8 +125,8 @@ body {
 
 /* Calendário de período: alvos de 44 px e contraste da identidade do Balcão. */
 .periodo-calendario {
-  --rdp-accent-color: #6d28d9;
-  --rdp-accent-background-color: #ede9fe;
+  --rdp-accent-color: var(--calendario);
+  --rdp-accent-background-color: var(--dia-hover);
   --rdp-day_button-width: 44px;
   --rdp-day_button-height: 44px;
   --rdp-day_button-border-radius: 8px;
@@ -88,12 +146,12 @@ body {
   color: #475569;
 }
 .periodo-calendario button:focus-visible {
-  outline: 2px solid #6d28d9;
+  outline: 2px solid var(--calendario);
   outline-offset: 2px;
 }
 .periodo-calendario .rdp-day_button:hover {
-  background-color: #ede9fe;
-  color: #4c1d95;
+  background-color: var(--dia-hover);
+  color: var(--dia-texto);
 }
 .periodo-calendario .rdp-months {
   flex-wrap: nowrap;

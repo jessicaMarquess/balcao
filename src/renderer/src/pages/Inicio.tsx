@@ -1,6 +1,6 @@
 import { mensagemErro } from '@renderer/lib/validacao'
 import { MensagemErro } from '@renderer/components/ui/mensagem-erro'
-import logoSrc from '@renderer/assets/logo.png'
+import { logoSrc, nomeLoja, pontoDaChave } from '@renderer/marca'
 import { Button } from '@renderer/components/ui/button'
 import { InputMoeda } from '@renderer/components/ui/input-moeda'
 import { hojeISO } from '@renderer/lib/utils'
@@ -65,7 +65,7 @@ export default function Inicio(): React.JSX.Element {
   }
 
   return (
-    <div className="flex h-screen items-center justify-center bg-[#0a0614] overflow-hidden relative">
+    <div className="flex h-screen items-center justify-center bg-(--fundo-inicio) overflow-hidden relative">
       {/* Glow de fundo */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="w-150 h-150 rounded-full bg-violet-700/20 blur-[120px]" />
@@ -77,11 +77,15 @@ export default function Inicio(): React.JSX.Element {
         <div className="flex flex-col items-center gap-1">
           <img
             src={logoSrc}
-            alt="J&C Variedades"
-            className="w-28 h-28 object-contain rounded-2xl mb-1 drop-shadow-[0_0_24px_rgba(139,92,246,0.4)]"
+            alt={nomeLoja}
+            className={
+              pontoDaChave
+                ? 'w-56 mb-4'
+                : 'w-28 h-28 object-contain rounded-2xl mb-1 drop-shadow-[0_0_24px_rgba(139,92,246,0.4)]'
+            }
           />
           <p className="text-2xl font-bold text-white tracking-tight">
-            {saudacao()}, Cleide e Jander!
+            {saudacao()}, {pontoDaChave ? 'Jander' : 'Cleide e Jander'}!
           </p>
           <p className="text-sm text-white/50 mt-0.5 max-w-xs leading-relaxed">
             {jaIniciado === null ? 'Carregando...' : MENSAGENS_DIA[new Date().getDay()]}
@@ -103,7 +107,7 @@ export default function Inicio(): React.JSX.Element {
             <InputMoeda
               value={saldo}
               onChange={setSaldo}
-              className="text-center bg-white/10 border-white/20 text-white focus-visible:ring-violet-500 focus-visible:border-violet-400 text-lg font-semibold"
+              className="bg-white/10 border-white/20 text-white focus-visible:ring-violet-500 focus-visible:border-violet-400 text-lg font-semibold"
               autoFocus
             />
             <Button onClick={iniciar} disabled={salvando} size="lg" className="w-full mt-1">
