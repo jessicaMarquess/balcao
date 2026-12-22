@@ -2,6 +2,11 @@ name: Ponto da Chave para Mac
 
 on:
   workflow_dispatch:
+    inputs:
+      big_sur:
+        description: Gerar somente a edição Intel para macOS 11
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -11,15 +16,13 @@ permissions:
 jobs:
   dmg:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac-ponto]')
+    env:
+      BIG_SUR: ${{ inputs.big_sur || contains(github.event.head_commit.message, '[big-sur]') }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x64
-    runs-on: ${{ matrix.runner }}
+        arch: ${{ fromJSON((inputs.big_sur || contains(github.event.head_commit.message, '[big-sur]')) && '["x64"]' || '["x64","arm64"]') }}
+    runs-on: ${{ matrix.arch == 'x64' && 'macos-15-intel' || 'macos-15' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -29,6 +32,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Preparar versão para Big Sur somente no ambiente de build
+        if: env.BIG_SUR == 'true'
+        run: |
+          npm install --save-dev --save-exact electron@37
+          echo 'MACOSX_DEPLOYMENT_TARGET=11.0' >> "$GITHUB_ENV"
       - run: npm run build:mac:ponto
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -42,10 +50,16 @@ jobs:
             db.close()
           "
           hdiutil verify dist/*.dmg
-          mv dist/*.dmg dist/Ponto-da-Chave-JC-${{ matrix.arch }}.dmg
+          if [[ "$BIG_SUR" == true ]]; then
+            app=$(find dist -maxdepth 2 -name '*.app' -print -quit)
+            minimum=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist")
+            echo "macOS mínimo: $minimum"
+            test "${minimum%%.*}" -le 11
+          fi
+          mv dist/*.dmg dist/Ponto-da-Chave-JC-${{ matrix.arch }}${{ env.BIG_SUR == 'true' && '-Big-Sur' || '' }}.dmg
       - uses: actions/upload-artifact@v4
         with:
-          name: Ponto-da-Chave-JC-${{ matrix.arch }}
+          name: Ponto-da-Chave-JC-${{ matrix.arch }}${{ env.BIG_SUR == 'true' && '-Big-Sur' || '' }}
           path: dist/*.dmg
           if-no-files-found: error
           compression-level: 0
